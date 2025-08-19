@@ -1,0 +1,54 @@
+# Curriculum Learning Pipeline Configuration
+
+experiment_name: "curriculum_text_classification"
+use_wandb: true
+device: "cuda"  # or "cpu"
+
+data:
+  data_dir: "./data"
+  train_file: "train.csv"
+  val_file: "val.csv"
+  test_file: "test.csv"
+  text_column: "text"
+  label_column: "label"
+  max_length: 512
+  test_size: 0.2
+  val_size: 0.2
+  random_seed: 42
+
+curriculum:
+  enabled: true
+  num_stages: 6
+  stage_files:
+    - "part_1_fixed.csv"
+    - "part_2_fixed.csv"
+    - "part_3_fixed.csv"
+    - "part_4_fixed.csv"
+    - "part_5_fixed.csv"
+    - "part_6_fixed.csv"
+  full_dataset_file: "full_data_fixed.csv"
+  hard_example_ratio: 0.8
+  difficulty_update_frequency: 100
+  use_production_dataset: true
+
+training:
+  output_dir: "./output/experiment_001"
+  model_type: "DEBERTA_V3_XSMALL"  # Options: DEBERTA_V3_XSMALL, XTREME_DISTIL, BERT_BASE, ROBERTA_BASE
+  batch_size: 2
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-5
+  num_epochs: 100
+  max_steps: -1  # Set to specific value to override epochs
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  gradient_clipping: 1.0
+  fp16: false
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  save_strategy: "steps"
+  save_steps: 1000
+  save_total_limit: 3
+  logging_steps: 10
+  load_best_model_at_end: true
+  metric_for_best_model: "f1"
+  greater_is_better: true
